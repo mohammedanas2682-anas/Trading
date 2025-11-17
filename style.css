@@ -1,0 +1,100 @@
+/* Wells Gray + Gold + Milky Black theme styles */
+
+/* base */
+:root{
+  --bg-1: #0f1417;
+  --bg-2: #121416;
+  --card: rgba(255,255,255,0.03);
+  --muted: #bfbfbf;
+  --gold: #FFD166;
+  --accent: #6b6f77;
+  --glass-border: rgba(255,215,0,0.06);
+  --white: #f5f5f5;
+  --danger: #ff6b6b;
+  --profit: #37b24d;
+}
+
+body.theme-dark{
+  background: linear-gradient(180deg,var(--bg-1),var(--bg-2));
+  color: var(--white);
+}
+
+/* container */
+.container { max-width:1200px; margin:0 auto; padding:18px; }
+
+/* glass card */
+.glass{
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+  border-radius:12px;
+  border:1px solid var(--glass-border);
+  backdrop-filter: blur(6px);
+}
+
+/* topbar */
+.topbar { display:flex; justify-content:space-between; align-items:center; gap:8px; border-radius:12px; }
+.logo { color:var(--gold); }
+.pill { padding:6px 10px; border-radius:999px; background:rgba(255,215,0,0.08); color:var(--white); font-weight:700; }
+
+/* session box */
+.session-box{
+  padding:6px 8px; border-radius:8px; font-size:12px; background:rgba(255,255,255,0.02); color:var(--muted);
+}
+.session-box.active { background: linear-gradient(90deg,var(--gold), #f0c76b); color: #0b0b0b; font-weight:700; box-shadow: 0 6px 18px rgba(255,215,0,0.06); }
+
+/* small */
+.muted{ color:var(--muted); }
+.tiny{ font-size:12px; color:var(--muted); }
+
+/* inputs */
+input, select, textarea {
+  background: rgba(255,255,255,0.02);
+  border:1px solid rgba(255,255,255,0.03);
+  color:var(--white);
+  padding:10px; border-radius:8px;
+}
+.small-input{ padding:8px; border-radius:8px; }
+
+/* buttons */
+.btn-primary{
+  background: linear-gradient(90deg,var(--gold), #e7c674);
+  color:#0b0b0b;
+  padding:8px 12px; border-radius:8px; font-weight:700; border:none;
+}
+.btn-ghost{
+  background:transparent; color:var(--white); padding:8px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.03);
+}
+
+/* tables */
+.trades-table th { color: var(--muted); font-size:13px; }
+.trades-table td { color: var(--white); font-size:14px; }
+
+/* pips / pl colors */
+.pl-profit{ color: var(--profit); font-weight:700; }
+.pl-loss{ color: var(--danger); font-weight:700; }
+
+/* modal */
+.modal { position: fixed; inset:0; display:flex; align-items:center; justify-content:center; z-index:80; background: rgba(0,0,0,0.45); padding:18px; }
+.hidden{ display:none; }
+
+/* small helpers */
+.qrBox{ width:140px; height:140px; border-radius:8px; display:flex; align-items:center; justify-content:center; background:linear-gradient(180deg,#1a1a1a,#0f0f0f); color:var(--muted); border:1px solid rgba(255,255,255,0.02); }
+
+/* autosuggest */
+.suggest{ position:absolute; background:#0b0b0b; padding:6px; border-radius:6px; margin-top:6px; z-index:50; border:1px solid rgba(255,255,255,0.03); }
+
+/* mini calendar layout */
+#miniCalendar { display:grid; grid-template-columns: repeat(7, 1fr); gap:6px; }
+.cal-day { background: rgba(255,255,255,0.02); padding:8px; border-radius:8px; min-height:56px; position:relative; border:1px solid rgba(255,255,255,0.02); }
+.day-num{ font-weight:700; color:var(--white); }
+
+/* trades table overflow */
+.trades-table { min-width: 1100px; }
+
+/* responsive */
+@media (max-width: 980px) {
+  .trades-table { min-width: 900px; }
+  .grid-cols-12 { grid-template-columns: repeat(1,1fr); }
+}
+
+/* small footer */
+footer{ color:var(--muted); margin-top:14px; font-size:13px; text-align:center; }

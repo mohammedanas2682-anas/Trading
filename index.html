@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TradeSheet Pro — Gray & Gold</title>
+
+  <!-- Tailwind for utility classes -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Link CSS -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="theme-dark">
+
+  <!-- App container -->
+  <div id="app" class="max-w-[1200px] mx-auto p-4">
+
+    <!-- Top bar -->
+    <header class="topbar glass px-4 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div class="logo text-xl font-bold">TradeSheet Pro</div>
+        <div class="uid pill" id="uidBadge">UID: —</div>
+        <div id="marketSessions" class="flex gap-2 items-center">
+          <!-- session boxes -->
+          <div class="session-box" id="sess-sydney">Sydney</div>
+          <div class="session-box" id="sess-tokyo">Tokyo</div>
+          <div class="session-box" id="sess-london">London</div>
+          <div class="session-box" id="sess-ny">New York</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="tiny muted" id="timeNow">--:--</div>
+        <button id="themeToggle" class="btn-ghost">Theme</button>
+        <button id="openProfile" class="btn-ghost">Profile</button>
+        <button id="logoutBtn" class="btn-ghost">Logout</button>
+      </div>
+    </header>
+
+    <!-- AUTH / LOGIN -->
+    <main id="authArea" class="mt-6">
+      <section class="glass p-6 max-w-2xl mx-auto">
+        <h2 class="text-2xl font-semibold">Login</h2>
+        <p class="muted tiny">Demo: mohammedanas2682@gmail.com / mohdanas098</p>
+
+        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="loginEmail" placeholder="Email" />
+          <input id="loginPass" type="password" placeholder="Password" />
+        </div>
+
+        <div class="flex gap-3 mt-4">
+          <button id="loginBtn" class="btn-primary">Login</button>
+          <button id="openSignup" class="btn-ghost">Sign up</button>
+          <button id="openDemo" class="btn-ghost">Demo</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Signup modal -->
+    <div id="signupModal" class="modal hidden">
+      <div class="glass p-4 max-w-xl">
+        <div class="flex justify-between items-center">
+          <h3 class="font-semibold">Sign up</h3>
+          <button class="btn-ghost" id="closeSignup">Close</button>
+        </div>
+        <div class="mt-3 grid grid-cols-1 gap-2">
+          <input id="suName" placeholder="Full name" />
+          <input id="suEmail" placeholder="Email" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="suPass" type="password" placeholder="Password" />
+            <input id="suPass2" type="password" placeholder="Confirm password" />
+          </div>
+          <div class="flex gap-2">
+            <button id="createAccount" class="btn-primary">Create</button>
+            <button id="choosePlanBtn" class="btn-ghost">Choose plan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Plan modal -->
+    <div id="planModal" class="modal hidden">
+      <div class="glass p-4 max-w-xl">
+        <div class="flex justify-between items-center">
+          <h3 class="font-semibold">Select Plan</h3>
+          <button class="btn-ghost" id="closePlan">Close</button>
+        </div>
+        <div class="mt-3 grid grid-cols-2 gap-2">
+          <button class="planOption btn-ghost" data-plan="free">Free — 15 trades</button>
+          <button class="planOption btn-primary" data-plan="m1">$3 / month</button>
+          <button class="planOption btn-primary" data-plan="m3">$7 / 3 months</button>
+          <button class="planOption btn-primary" data-plan="y1">$22 / year</button>
+        </div>
+        <div class="mt-3">
+          <div class="muted tiny">PhonePe QR (dummy)</div>
+          <div class="qrBox">QR</div>
+          <input id="proofFile" type="file" accept="image/*" class="mt-2" />
+          <div class="mt-2 text-right"><button id="uploadProof" class="btn-primary">Upload & Finish</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN DASHBOARD -->
+    <div id="mainApp" class="hidden mt-6">
+      <div class="grid grid-cols-12 gap-4">
+        <!-- left column -->
+        <div class="col-span-12 lg:col-span-8">
+          <div class="glass p-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-semibold">Trade Journal</h3>
+                <div class="muted tiny">Add/edit trades — P&L in pips (lot doesn't affect)</div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <input id="searchBar" class="small-input" placeholder="Search symbol (eg: XAU, BTC, EUR...)"/>
+                <div id="autosuggest" class="suggest hidden"></div>
+                <button id="searchBtn" class="btn-ghost">Open Chart</button>
+                <button id="addTradeBtn" class="btn-primary">+ Trade</button>
+                <button id="analyzeBtn" class="btn-ghost">Analyze</button>
+                <button id="calendarBtn" class="btn-ghost">Calendar</button>
+              </div>
+            </div>
+
+            <div class="mt-3 overflow-x-auto">
+              <table class="table-auto w-full trades-table">
+                <thead><tr>
+                  <th></th><th>Symbol</th><th>Type</th><th>Entry</th><th>Exit</th><th>SL</th><th>TP</th><th>Lv</th><th>Status</th><th>Pips</th><th>P&L</th><th>Actions</th>
+                </tr></thead>
+                <tbody id="tradesTable"></tbody>
+              </table>
+            </div>
+
+            <div class="mt-3 flex items-center justify-between">
+              <div class="tiny muted">Total trades: <span id="totalTrades">0</span></div>
+              <div class="flex items-center gap-2">
+                <button id="exportBtn" class="btn-ghost">Export CSV</button>
+                <button id="importBtn" class="btn-ghost">Import</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Analysis modal -->
+          <div id="analysisModal" class="modal hidden">
+            <div class="glass p-4 max-w-3xl">
+              <div class="flex justify-between items-center">
+                <h3>Trade Analysis</h3>
+                <button class="btn-ghost" id="closeAnalysis">Close</button>
+              </div>
+              <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
+                <canvas id="chartPL" class="w-full" height="220"></canvas>
+                <canvas id="chartPie" class="w-full" height="220"></canvas>
+              </div>
+              <div id="analysisStats" class="mt-3"></div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- right column -->
+        <div class="col-span-12 lg:col-span-4 flex flex-col gap-4">
+          <div class="glass p-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="font-semibold">Profile</h4>
+                <div class="tiny muted" id="profileName">—</div>
+              </div>
+              <div>
+                <div class="tiny muted">Plan: <span id="profilePlan">—</span></div>
+                <div class="tiny muted">UID: <span id="profileUID">—</span></div>
+              </div>
+            </div>
+
+            <div class="mt-3">
+              <label class="tiny muted">Default Leverage</label>
+              <input id="profileLeverage" class="small-input" placeholder="100" />
+              <div class="mt-2 flex gap-2">
+                <button id="saveProfileBtn" class="btn-primary">Save</button>
+                <button id="editProfileBtn" class="btn-ghost">Edit</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass p-3">
+            <h4 class="font-semibold">Calendar</h4>
+            <div class="tiny muted">NFP / CPI / FOMC auto-marked</div>
+            <div class="mt-3">
+              <div class="flex gap-2">
+                <button id="prevCal" class="btn-ghost">Prev</button>
+                <div id="calMonthTitle" class="tiny muted flex-1 text-center">Month</div>
+                <button id="nextCal" class="btn-ghost">Next</button>
+              </div>
+              <div id="miniCalendar" class="mt-3"></div>
+            </div>
+          </div>
+
+          <div class="glass p-3">
+            <h4 class="font-semibold">Forex News</h4>
+            <div class="mt-2 tiny muted">
+              <a href="https://www.investing.com/news/forex-news/" target="_blank">Investing - Forex</a><br/>
+              <a href="https://www.fxstreet.com/news" target="_blank">FXStreet</a><br/>
+              <a href="https://www.forexfactory.com/" target="_blank">ForexFactory</a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <footer class="mt-6 tiny muted text-center">TradeSheet Pro — local demo. Theme: Gray + Gold Glow + Milky Black</footer>
+
+  </div>
+
+  <!-- Modals used by JS (trade editor & calendar popup & profile) -->
+  <div id="tradeModal" class="modal hidden">
+    <div class="glass p-4 max-w-2xl">
+      <div class="flex justify-between items-center">
+        <h3 id="tradeModalTitle">Add Trade</h3>
+        <button class="btn-ghost" id="closeTradeModal">Close</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3">
+        <div>
+          <label class="tiny muted">Symbol</label>
+          <input id="tSymbol" />
+        </div>
+        <div>
+          <label class="tiny muted">Type</label>
+          <select id="tType"><option>Buy</option><option>Sell</option></select>
+        </div>
+
+        <div>
+          <label class="tiny muted">Entry</label>
+          <input id="tEntry" />
+        </div>
+        <div>
+          <label class="tiny muted">Exit (optional)</label>
+          <input id="tExit" />
+        </div>
+
+        <div>
+          <label class="tiny muted">Stop Loss</label>
+          <input id="tSL" />
+        </div>
+        <div>
+          <label class="tiny muted">Take Profit</label>
+          <input id="tTP" />
+        </div>
+
+        <div>
+          <label class="tiny muted">Size</label>
+          <input id="tSize" />
+        </div>
+        <div>
+          <label class="tiny muted">Leverage (uses default if empty)</label>
+          <input id="tLeverage" placeholder="e.g., 100" />
+        </div>
+
+        <div class="md:col-span-2">
+          <label class="tiny muted">Reason / Notes</label>
+          <input id="tReason" />
+        </div>
+
+        <div class="md:col-span-2">
+          <label class="tiny muted">Status</label>
+          <div class="flex gap-3 items-center">
+            <label><input type="radio" name="closeType" value="tp" /> Take Profit Hit</label>
+            <label><input type="radio" name="closeType" value="sl" /> Stop Loss Hit</label>
+            <label><input type="radio" name="closeType" value="manual" checked /> Manual Close</label>
+          </div>
+        </div>
+
+        <div class="md:col-span-2 text-right">
+          <button id="saveTradeBtn" class="btn-primary">Save Trade</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="calendarModal" class="modal hidden">
+    <div class="glass p-4 max-w-2xl">
+      <div class="flex justify-between items-center">
+        <h3>Calendar</h3>
+        <button class="btn-ghost" id="closeCalendarModal">Close</button>
+      </div>
+      <div id="fullCalendar" class="mt-3"></div>
+      <div class="mt-3 text-right">
+        <button id="addEventBtn" class="btn-primary">Add Event</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Link to JS -->
+  <script src="js/app.js"></script>
+</body>
+</html>
